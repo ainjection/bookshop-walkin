@@ -39,6 +39,10 @@ video.layer{transition:opacity .15s}
 .bar{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:5}
 .bar button{font:inherit;font-size:14px;padding:9px 14px;border-radius:99px;border:1px solid #f3cf7a88;background:#1a120acc;color:#f6e7c8;cursor:pointer}
 .bar button:hover{background:#3a2812}
+/* phones held upright only see the middle of the wide picture: tell them to turn it */
+.turn{display:none}
+@media (orientation:portrait){.turn{display:block;position:fixed;left:12px;right:12px;bottom:14px;z-index:6;padding:12px 14px;border-radius:12px;
+  background:#f3cf7a;color:#2a1708;font:bold 16px/1.3 Verdana,Arial,sans-serif;text-align:center;box-shadow:0 4px 18px #000a}}
 [hidden]{display:none!important}
 /* the book opens */
 #book{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#0b0907e0;padding:16px;perspective:1600px}
@@ -97,6 +101,8 @@ video.layer{transition:opacity .15s}
 
   <div id="ui-shelf" hidden></div>
 </div></div>
+
+<div class="turn" role="note">On a phone? Turn it on its side to see the whole shop.</div>
 
 <div class="bar">
   <button id="back" hidden>Back to the lobby</button>
@@ -163,7 +169,7 @@ function fill(key) {
     };
     shelfUI.append(b);
   });
-  shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:' + (two ? 86 : 80) + '%">' + (innerWidth < innerHeight ? 'Swipe along the shelf and pick up a book' : 'Pick up a book') + '</div>');
+  shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:' + (two ? 86 : 80) + '%">' + 'Pick up a book' + '</div>');
 }
 fill('year');
 
