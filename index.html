@@ -61,7 +61,7 @@ video.layer{transition:opacity .15s}
   <!-- 2 lobby -->
   <img class="layer" id="s-lobby" src="assets/lobby.jpg" alt="Inside the bookshop: a vaulted lobby with aisles of oak shelves">
   <!-- 3 shelf -->
-  <img class="layer" id="s-shelf" src="assets/shelf.jpg" alt="A lit oak shelf with eight books facing out">
+  <img class="layer" id="s-shelf" src="assets/shelf.jpg" alt="A lit oak shelf under a brass lamp">
   <video class="layer" id="v-door" src="assets/door.mp4" muted playsinline preload="auto"></video>
   <video class="layer" id="v-aisle" src="assets/aisle.mp4" muted playsinline preload="auto"></video>
   <video class="layer" id="v-aisle-r" src="assets/aisle-right.mp4" muted playsinline preload="none"></video>
@@ -114,8 +114,6 @@ video.layer{transition:opacity .15s}
 const $ = id => document.getElementById(id);
 const HER = 'One hundred and one memories from her own girlhood, each tied to how old she was that year, with quiz questions, word searches and room for her own stories. Large print.';
 const ANY = 'One hundred and one true stories from the year they were born, with quizzes, word searches and a line on every page for their own memories. Large print.';
-// the eight book places on the shelf picture: [x0, x1, y0, y1] in pixels of 1376x768
-const SLOTS = [[120,262,297,510],[262,398,316,510],[399,543,302,507],[549,688,300,505],[696,836,296,505],[840,984,303,505],[985,1122,316,510],[1118,1264,297,510]];
 // one shelf per lobby sign: [title, asin, blurb, cover file]
 const Y = (t, a, bl, n) => [t, a, bl, 'c' + n + '.jpg'];
 const SHELVES = {
@@ -135,10 +133,11 @@ const SHELVES = {
 };
 const shelfUI = $('ui-shelf');
 function fill(key) {
-  const books = SHELVES[key], first = (8 - books.length) >> 1; // fewer than 8 sit in the middle places
+  // books stand in a centred row on the empty shelf board; pixels of the 1376x768 shelf picture, up to 8 fit
+  const books = SHELVES[key], W = 125, G = 9, left = 688 - (books.length * W + (books.length - 1) * G) / 2;
   shelfUI.innerHTML = '';
   books.forEach(([title, asin, blurb, file], i) => {
-    const [x0, x1, y0, y1] = SLOTS[first + i];
+    const x0 = left + i * (W + G), x1 = x0 + W, y0 = 340, y1 = 528;
     const b = document.createElement('button');
     b.className = 'cover';
     b.style.cssText = `left:${x0 / 13.76}%;top:${y0 / 7.68}%;width:${(x1 - x0) / 13.76}%;height:${(y1 - y0) / 7.68}%`;
