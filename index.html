@@ -9,17 +9,9 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#0b0907;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#f6e7c8}
 /* view = the window; stage = a 16:9 picture that always covers it. Swipe sideways on a phone to look along it. */
-/* #app is the whole shop. On a phone held upright it is turned a quarter turn so the shop is always wide:
-   the visitor turns the phone (works with rotation lock on), and if the browser rotates by itself the normal layout takes over. */
-:root{--W:100vw;--H:100dvh}
-#app{position:fixed;inset:0}
-@media (orientation:portrait){
-  :root{--W:100dvh;--H:100vw}
-  #app{inset:auto;top:0;left:100vw;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg)}
-}
-#view{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
+#view{position:fixed;inset:0;overflow:auto;scrollbar-width:none}
 #view::-webkit-scrollbar{display:none}
-#stage{position:relative;width:max(var(--W),calc(var(--H)*1.7778));height:max(var(--H),calc(var(--W)*.5625));container-type:size;overflow:hidden}
+#stage{position:relative;width:max(100vw,177.78dvh);height:max(100dvh,56.25vw);container-type:size;overflow:hidden}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;pointer-events:none}
 .layer.on{opacity:1;pointer-events:auto}
 video.layer{transition:opacity .15s}
@@ -44,12 +36,12 @@ video.layer{transition:opacity .15s}
 .cover:hover img,.cover:focus-visible img{filter:drop-shadow(0 0 1cqw #ffd98a)}
 .hint{position:absolute;left:50%;top:75%;transform:translateX(-50%);font-size:max(1.5cqw,15px);text-shadow:0 0 .6cqw #000,0 0 .2cqw #000;white-space:nowrap;pointer-events:none}
 /* fixed controls */
-.bar{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:5}
+.bar{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:5}
 .bar button{font:inherit;font-size:14px;padding:9px 14px;border-radius:99px;border:1px solid #f3cf7a88;background:#1a120acc;color:#f6e7c8;cursor:pointer}
 .bar button:hover{background:#3a2812}
 [hidden]{display:none!important}
 /* the book opens */
-#book{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#0b0907e0;padding:16px;perspective:1600px}
+#book{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#0b0907e0;padding:16px;perspective:1600px}
 #card{display:flex;flex-wrap:wrap;gap:22px;max-width:760px;width:100%;max-height:100%;overflow:auto;background:#f8efdc;color:#2a1c10;border-radius:10px;padding:22px;
   box-shadow:0 20px 60px #000;transform-origin:left center;animation:open .55s cubic-bezier(.2,.7,.2,1)}
 @keyframes open{from{transform:rotateY(-70deg) scale(.6);opacity:0}}
@@ -64,7 +56,6 @@ video.layer{transition:opacity .15s}
 </style>
 </head>
 <body>
-<div id="app">
 <div id="view"><div id="stage">
   <!-- 1 shopfront -->
   <img class="layer on" id="s-front" src="assets/shopfront.jpg" alt="An old stone bookshop at dusk, warm light in its arched windows">
@@ -124,8 +115,6 @@ video.layer{transition:opacity .15s}
   </div>
 </div>
 
-</div><!-- /app -->
-
 <script>
 const $ = id => document.getElementById(id);
 const HER = 'One hundred and one memories from her own girlhood, each tied to how old she was that year, with quiz questions, word searches and room for her own stories. Large print.';
@@ -174,7 +163,7 @@ function fill(key) {
     };
     shelfUI.append(b);
   });
-  shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:' + (two ? 86 : 80) + '%">' + 'Pick up a book' + '</div>');
+  shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:' + (two ? 86 : 80) + '%">' + (innerWidth < innerHeight ? 'Swipe along the shelf and pick up a book' : 'Pick up a book') + '</div>');
 }
 fill('year');
 
