@@ -24,6 +24,9 @@ video.layer{transition:opacity .15s}
 #doors{left:42.3%;top:32%;width:15.4%;height:46.5%;border-radius:8cqw 8cqw 0 0}
 .cta{position:absolute;left:50%;transform:translateX(-50%);padding:.9cqw 2.2cqw;font-size:max(1.5cqw,15px);font-weight:bold;letter-spacing:.08em;
   color:#2a1708;background:#f3cf7a;border:0;border-radius:99px;cursor:pointer;box-shadow:0 0 0 0 #f3cf7a99;animation:pulse 2s infinite;white-space:nowrap}
+/* lobby: one button per sign, in the same left-to-right order as the signs */
+.row{position:absolute;left:0;right:0;top:82%;display:flex;flex-wrap:wrap;justify-content:center;gap:1cqw}
+.row .cta{position:static;transform:none;font-size:max(1.1cqw,13px);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 1.6cqw #f3cf7a00}100%{box-shadow:0 0 0 0 #f3cf7a00}}
 .aisle{border-radius:.4cqw;transition:box-shadow .2s}
 .aisle:hover,.aisle:focus-visible{box-shadow:0 0 2.5cqw .6cqw #ffd98acc}
@@ -61,6 +64,7 @@ video.layer{transition:opacity .15s}
   <img class="layer" id="s-shelf" src="assets/shelf.jpg" alt="A lit oak shelf with eight books facing out">
   <video class="layer" id="v-door" src="assets/door.mp4" muted playsinline preload="auto"></video>
   <video class="layer" id="v-aisle" src="assets/aisle.mp4" muted playsinline preload="auto"></video>
+  <video class="layer" id="v-aisle-r" src="assets/aisle-right.mp4" muted playsinline preload="none"></video>
 
   <div id="ui-front">
     <div class="hot sign" style="left:40.3%;top:21.5%;width:19.6%;height:9.6%;font-size:1.45cqw">THE GENTLE<br>BOOKSHOP</div>
@@ -71,9 +75,19 @@ video.layer{transition:opacity .15s}
   <div id="ui-lobby" hidden>
     <button class="hot aisle" data-go="year" style="left:16.6%;top:18%;width:13%;height:10.5%" aria-label="Year You Were Born aisle"></button>
     <div class="hot sign" style="left:16.9%;top:18.5%;width:12.4%;height:9.5%;font-size:1.05cqw">YEAR YOU<br>WERE BORN</div>
-    <div class="hot sign dim" style="left:71.2%;top:18.5%;width:12.4%;height:9.5%;font-size:1cqw">Coming<br>soon</div>
-    <div class="hint">Choose an aisle</div>
-    <button class="cta" data-go="year" style="top:84%">YEAR YOU WERE BORN</button>
+    <button class="hot aisle" data-go="hand" style="left:70.9%;top:18%;width:13%;height:10.5%" aria-label="Handwriting Help aisle"></button>
+    <div class="hot sign" style="left:71.2%;top:18.5%;width:12.4%;height:9.5%;font-size:1.05cqw">HANDWRITING<br>HELP</div>
+    <button class="hot aisle" data-go="why" style="left:36.4%;top:39.3%;width:6.3%;height:4.7%" aria-label="Why Books aisle"></button>
+    <div class="hot sign" style="left:36.6%;top:39.6%;width:5.9%;height:4.1%;font-size:.6cqw">WHY<br>BOOKS</div>
+    <button class="hot aisle" data-go="poems" style="left:57.8%;top:39.3%;width:6.1%;height:4.7%" aria-label="Poems by Janice aisle"></button>
+    <div class="hot sign" style="left:58%;top:39.6%;width:5.7%;height:4.1%;font-size:.55cqw">POEMS BY<br>JANICE</div>
+    <div class="hint" style="top:76%">Choose an aisle</div>
+    <div class="row">
+      <button class="cta" data-go="year">YEAR YOU WERE BORN</button>
+      <button class="cta" data-go="why">WHY BOOKS</button>
+      <button class="cta" data-go="poems">POEMS BY JANICE</button>
+      <button class="cta" data-go="hand">HANDWRITING HELP</button>
+    </div>
   </div>
 
   <div id="ui-shelf" hidden></div>
@@ -100,33 +114,47 @@ video.layer{transition:opacity .15s}
 const $ = id => document.getElementById(id);
 const HER = 'One hundred and one memories from her own girlhood, each tied to how old she was that year, with quiz questions, word searches and room for her own stories. Large print.';
 const ANY = 'One hundred and one true stories from the year they were born, with quizzes, word searches and a line on every page for their own memories. Large print.';
-// left to right on the shelf: [title, asin, blurb, x0, x1, y0, y1] in pixels of the 1376x768 shelf picture
-const BOOKS = [
-  ['101 Things Only Women Born in 1946 Remember', 'B0HR7MP2PB', HER, 120, 262, 297, 510],
-  ['101 Things People Born in 1951 Will Never Forget', 'B0HJ2PXK3N', ANY, 262, 398, 316, 510],
-  ['101 Things Only Women Born in 1951 Remember', 'B0HMP5XJ88', HER, 399, 543, 302, 507],
-  ['101 Things People Born in 1956 Will Never Forget', 'B0HJC5LFYL', ANY, 549, 688, 300, 505],
-  ['101 Things Only Women Born in 1957 Remember', 'B0HPY6ZY13', HER, 696, 836, 296, 505],
-  ['101 Things People Born in 1960 Will Never Forget', 'B0HHY8LZFG', ANY, 840, 984, 303, 505],
-  ['101 Things People Born in 1966 Will Never Forget', 'B0HHTBDD9Q', ANY, 985, 1122, 316, 510],
-  ['101 Things Only Women Born in 1967 Remember', 'B0HQBQ4S4W', HER, 1118, 1264, 297, 510],
-];
+// the eight book places on the shelf picture: [x0, x1, y0, y1] in pixels of 1376x768
+const SLOTS = [[120,262,297,510],[262,398,316,510],[399,543,302,507],[549,688,300,505],[696,836,296,505],[840,984,303,505],[985,1122,316,510],[1118,1264,297,510]];
+// one shelf per lobby sign: [title, asin, blurb, cover file]
+const Y = (t, a, bl, n) => [t, a, bl, 'c' + n + '.jpg'];
+const SHELVES = {
+  year: [
+    Y('101 Things Only Women Born in 1946 Remember', 'B0HR7MP2PB', HER, 1),
+    Y('101 Things People Born in 1951 Will Never Forget', 'B0HJ2PXK3N', ANY, 2),
+    Y('101 Things Only Women Born in 1951 Remember', 'B0HMP5XJ88', HER, 3),
+    Y('101 Things People Born in 1956 Will Never Forget', 'B0HJC5LFYL', ANY, 4),
+    Y('101 Things Only Women Born in 1957 Remember', 'B0HPY6ZY13', HER, 5),
+    Y('101 Things People Born in 1960 Will Never Forget', 'B0HHY8LZFG', ANY, 6),
+    Y('101 Things People Born in 1966 Will Never Forget', 'B0HHTBDD9Q', ANY, 7),
+    Y('101 Things Only Women Born in 1967 Remember', 'B0HQBQ4S4W', HER, 8),
+  ],
+  hand: [["Dysgraphia Handwriting Workbook for Kids: Trace and Fade Practice for Letters, Numbers, Words and Sentences", "B0H7B8ZMBN", "Handwriting feels like a mountain for a child with dysgraphia. This workbook turns it into small, kind steps.", "dysgraphia-kids.jpg"], ["Dysgraphia Handwriting Workbook for Kids Ages 7-11: Print Practice and a Cursive Starter with Numbered Starting Points, Arrows, and Big-to-Small Lines", "B0HMFRM1JQ", "Every print letter taught by how it moves, with numbered starting points, arrows and big-to-small lines. Plus a gentle cursive starter.", "dysgraphia-quill-kids.jpg"], ["Dysgraphia Print Workbook for Older Kids Ages 8-12: Daily Handwriting Practice with Shaded Bands, Dotted Midlines, Spacing Guides and Lefty Tips", "B0HPMLLRM7", "For 8 to 12 year olds who know every letter but still write print nobody can read. 81 ten minute lessons with shaded bands, dotted midlines and spacing guides.", "dysgraphia-print-8-12.jpg"], ["Dysgraphia Cursive Handwriting Workbook: Trace-and-Fade Joined-Up Practice for Ages 8-13", "B0HJRP8S6F", "Joined-up writing, one stroke at a time. Cursive taught the way struggling writers actually learn it.", "dysgraphia-cursive.jpg"], ["Dysgraphia Handwriting Workbook for Teens: Trace-and-Fade Practice to Build Legible, Confident Writing for Ages 10-14", "B0H7D6LNHF", "A handwriting workbook that finally treats an older writer their age.", "dysgraphia-teens.jpg"], ["Dysgraphia Handwriting Workbook for Teens Volume 2: Sentences to Paragraphs: An 8-Week Plan of 10-Minute Sessions for Ages 10-14, with Example Answers, Real-Life Writing Practice and a Parent Guide", "B0HSLMSYYF", "From one clear sentence to a full paragraph in eight weeks, ten minutes a day. For teens who already know their letters.", "dysgraphia-teens-vol2.jpg"], ["Dysgraphia Cursive Handwriting Workbook for Teens: First Letter to Full Page: An 8-Week Plan of 10-Minute Sessions for Ages 10-14, with Signature Practice, Reading Cursive and a Parent Guide", "B0HSLVS38H", "From a first joined letter to a full page of cursive in eight weeks, ten minutes a day. No cursive needed to start.", "dysgraphia-cursive-teens.jpg"], ["Dysgraphia Handwriting Workbook for High School: Speed, Legibility and Note-Taking Practice for Ages 14-18", "B0HJDKRRDH", "By fifteen, nobody needs another workbook that starts with the letter A. This one fixes the writing that has to happen at speed.", "dysgraphia-highschool.jpg"]],
+  why: [["The Curious Kid's Big Book of Why", "B0HJDYLGG1", "The questions kids really ask, with real answers.", "big-book-of-why.jpg"], ["The Big Book of Why for Little Ones: 1,000 Questions and Answers for Curious Toddlers, Ages 2 to 5", "B0HKBW1Q8G", "1,000 questions, a picture for every one, for the youngest askers.", "big-book-of-why-little-ones.jpg"], ["The Curious Kid's Gross Book of Why: 150 Revolting Questions With Real Answers", "B0HHZTLVH3", "Why do we fart? Why is snot green? Why do dogs sniff each other's bottoms? Real answers, checked twice.", "gross-book-of-why.jpg"]],
+  poems: [["Where You Are Now: Gentle Poems for Grief, Loss and the Love That Stays", "B0HQ8KK2CW", "For anyone who still makes two cups.", "where-you-are-now.jpg"]],
+};
 const shelfUI = $('ui-shelf');
-BOOKS.forEach(([title, asin, blurb, x0, x1, y0, y1], i) => {
-  const b = document.createElement('button');
-  b.className = 'cover';
-  b.style.cssText = `left:${x0 / 13.76}%;top:${y0 / 7.68}%;width:${(x1 - x0) / 13.76}%;height:${(y1 - y0) / 7.68}%`;
-  b.setAttribute('aria-label', 'Open ' + title);
-  b.innerHTML = `<img src="assets/c${i + 1}.jpg" alt="">`;
-  b.onclick = () => {
-    $('bi').src = `assets/c${i + 1}.jpg`; $('bi').alt = title + ' cover';
-    $('bt').textContent = title; $('bd').textContent = blurb;
-    $('ba').href = 'https://www.amazon.com/dp/' + asin;
-    $('book').hidden = false; $('bc').focus();
-  };
-  shelfUI.append(b);
-});
-shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:80%">' + (innerWidth < innerHeight ? 'Swipe along the shelf and pick up a book' : 'Pick up a book') + '</div>');
+function fill(key) {
+  const books = SHELVES[key], first = (8 - books.length) >> 1; // fewer than 8 sit in the middle places
+  shelfUI.innerHTML = '';
+  books.forEach(([title, asin, blurb, file], i) => {
+    const [x0, x1, y0, y1] = SLOTS[first + i];
+    const b = document.createElement('button');
+    b.className = 'cover';
+    b.style.cssText = `left:${x0 / 13.76}%;top:${y0 / 7.68}%;width:${(x1 - x0) / 13.76}%;height:${(y1 - y0) / 7.68}%`;
+    b.setAttribute('aria-label', 'Open ' + title);
+    b.innerHTML = `<img src="assets/${file}" alt="">`;
+    b.onclick = () => {
+      $('bi').src = 'assets/' + file; $('bi').alt = title + ' cover';
+      $('bt').textContent = title; $('bd').textContent = blurb;
+      $('ba').href = 'https://www.amazon.com/dp/' + asin;
+      $('book').hidden = false; $('bc').focus();
+    };
+    shelfUI.append(b);
+  });
+  shelfUI.insertAdjacentHTML('beforeend', '<div class="hint" style="top:80%">' + (innerWidth < innerHeight ? 'Swipe along the shelf and pick up a book' : 'Pick up a book') + '</div>');
+}
+fill('year');
 
 const view = $('view');
 const centre = () => { view.scrollLeft = (view.scrollWidth - view.clientWidth) / 2; view.scrollTop = (view.scrollHeight - view.clientHeight) / 2; };
@@ -148,14 +176,17 @@ function travel(vid, to) {
   v.play().catch(land);
 }
 $('doors').onclick = $('come').onclick = () => travel('v-door', 'lobby');
-document.querySelectorAll('[data-go=year]').forEach(b => b.onclick = () => travel('v-aisle', 'shelf'));
+// the clip must turn to the side of the sign clicked; signs with no clip yet fade straight to their shelf
+const CLIP = { year: 'v-aisle', hand: 'v-aisle-r' };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; fill(k); CLIP[k] ? travel(CLIP[k], 'shelf') : show('shelf'); });
 $('skip').onclick = () => { document.querySelectorAll('video').forEach(v => { v.onended = null; v.pause(); v.classList.remove('on'); }); show('shelf'); };
 $('back').onclick = () => show('lobby');
 const closeBook = () => $('book').hidden = true;
 $('bc').onclick = closeBook;
 $('book').onclick = e => { if (e.target.id === 'book') closeBook(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeBook(); });
-if (location.hash === '#lobby' || location.hash === '#shelf') show(location.hash.slice(1)); // for checking screens
+const hs = location.hash.slice(1); // for checking screens: #lobby, #shelf, or a shelf name like #hand
+if (SHELVES[hs]) { fill(hs); show('shelf'); } else if (hs === 'lobby' || hs === 'shelf') show(hs);
 </script>
 </body>
 </html>
