@@ -184,7 +184,7 @@ function travel(vid, to) {
 }
 $('doors').onclick = $('come').onclick = () => travel('v-door', 'lobby');
 // the clip must turn to the side of the sign clicked; signs with no clip yet fade straight to their shelf
-const CLIP = {}; // ponytail: no aisle clips until they are remade for the corridor lobby; add key: 'video-id' per sign
+const CLIP = { year: 'v-aisle', hand: 'v-aisle-r' }; // signs with no clip yet fade straight to their shelf
 // ponytail: More Books opens the full catalogue on the current site until those series get their own shelves
 const MORE = 'https://ainjection.github.io/gentle-bookshop/';
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; if (k === 'more') return void open(MORE, '_blank', 'noopener'); fill(k); CLIP[k] ? travel(CLIP[k], 'shelf') : show('shelf'); });
