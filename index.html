@@ -115,7 +115,7 @@ video.layer{transition:opacity .15s}
     <div>
       <h1 id="bt"></h1>
       <p id="bd"></p>
-      <a id="ba" target="_blank" rel="noopener">See it on Amazon</a>
+      <a id="ba">See it on Amazon</a>
       <button id="bc">Back to the shelf</button>
     </div>
   </div>
@@ -144,7 +144,9 @@ const SHELVES = {
   mystery: [["Whodunit Puzzles for Adults: Cozy Village Murders: 60 Murder Mystery Logic Puzzles, Easy to Hard, Find the Killer from the Floor Plan", "B0HNGPTYRK", "Sixty murder mysteries you solve with a pencil, plus one grand finale.", "whodunit-cozy-village.jpg"], ["Whodunit Puzzles for Adults: The Naughty List Murders: 61 Funny Christmas Mysteries to Solve, Easy to Hard, with Hints and Full Solutions", "B0HNH15RH4", "Somebody at the North Pole has been very naughty indeed. Yes, it might be Santa.", "whodunit-naughty-list.jpg"], ["Records Don't Lie: A Murder Mystery Puzzle Book for Teens and Adults: One Connected Case, Six Suspects, 73 Evidence Puzzles to Solve", "B0HRT1178V", "Six people were on site. All six have a reason. All six have an alibi.", "records-dont-lie.jpg"]],
 };
 const shelfUI = $('ui-shelf');
+let shelfKey = 'year';   // which shelf is filled; the address remembers it so Back from Amazon lands on the same shelf
 function fill(key) {
+  shelfKey = key;
   // up to 8 books stand in one row on the single shelf; more than 8 use the two-shelf picture, split over two rows.
   // all numbers are pixels of the 1376x768 shelf pictures: [base line of the row, tallest a cover may be]
   const books = SHELVES[key], two = books.length > 8, G = 9;
@@ -181,6 +183,7 @@ const SCENES = { front: 's-front', lobby: 's-lobby', shelf: 's-shelf' };
 function show(name) {
   for (const [k, id] of Object.entries(SCENES)) { $(id).classList.toggle('on', k === name); $('ui-' + k).hidden = k !== name; }
   $('back').hidden = name !== 'shelf'; $('skip').hidden = name === 'shelf';
+  history.replaceState(null, '', name === 'shelf' ? '#' + shelfKey : name === 'lobby' ? '#lobby' : location.pathname + location.search);
   centre();
 }
 // play a clip over the current picture, then land on the next picture
@@ -197,7 +200,7 @@ $('doors').onclick = $('come').onclick = () => travel('v-door', 'lobby');
 const CLIP = { year: 'v-aisle', hand: 'v-aisle-r', why: 'v-aisle-why', poems: 'v-aisle-poems', mystery: 'v-aisle-mystery' }; // signs with no clip yet fade straight to their shelf
 // ponytail: More Books opens the full catalogue on the current site until those series get their own shelves
 const MORE = 'https://ainjection.github.io/gentle-bookshop/';
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; if (k === 'more') return void open(MORE, '_blank', 'noopener'); fill(k); CLIP[k] ? travel(CLIP[k], 'shelf') : show('shelf'); });
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const k = b.dataset.go; if (k === 'more') return void (location.href = MORE); fill(k); CLIP[k] ? travel(CLIP[k], 'shelf') : show('shelf'); });
 $('skip').onclick = () => { document.querySelectorAll('video').forEach(v => { v.onended = null; v.pause(); v.classList.remove('on'); }); show('shelf'); };
 $('back').onclick = () => show('lobby');
 const closeBook = () => $('book').hidden = true;
